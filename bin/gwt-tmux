@@ -2,6 +2,7 @@
 # Spawn a tmux window for a new MultiMic worktree + claude session.
 # Usage: gwt-tmux <base> <branch> <prompt>
 #   base: optional; empty -> gwa picks default (worktree.defaultBase / origin HEAD / main)
+#   prompt: optional; empty -> gwa makes the worktree but does not launch claude
 #
 # Invoked from tmux's run-shell binding (current pane may be running anything,
 # not just a shell), so we don't rely on any interactive shell context here —
@@ -14,8 +15,8 @@ base="$1"
 branch="$2"
 prompt="$3"
 
-if [[ -z "$branch" || -z "$prompt" ]]; then
-    print -r -- "Usage: gwt-tmux <base> <branch> <prompt>" >&2
+if [[ -z "$branch" ]]; then
+    print -r -- "Usage: gwt-tmux <base> <branch> [prompt]" >&2
     exit 1
 fi
 

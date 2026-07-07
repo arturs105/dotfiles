@@ -1,6 +1,7 @@
 #!/usr/bin/env zsh
 # Interactive picker for `prefix + W`: opens a tmux popup that
-# (1) fzf-picks a base branch, (2) reads branch name, (3) reads claude prompt,
+# (1) fzf-picks a base branch, (2) reads branch name, (3) reads claude prompt
+# (vared = arrow-key line editing; empty prompt = worktree only, no claude),
 # then invokes gwt-tmux. All input lives inside the popup shell — no tmux
 # command-prompt templating, so spaces/quotes in inputs are safe.
 
@@ -25,11 +26,12 @@ base=$({ print "(default)"; \
 [[ -z "$base" ]] && { print "aborted"; sleep 0.5; exit 0 }
 [[ "$base" == "(default)" ]] && base=""
 
-print -n "branch: "; read -r branch
+branch=""
+vared -p "branch: " branch
 [[ -z "$branch" ]] && { print "aborted"; sleep 0.5; exit 0 }
 
-print -n "prompt: "; read -r prompt
-[[ -z "$prompt" ]] && { print "aborted"; sleep 0.5; exit 0 }
+prompt=""
+vared -p "prompt (empty = no claude): " prompt
 
 exec "$HOME/.bin/gwt-tmux" "$base" "$branch" "$prompt"
 '

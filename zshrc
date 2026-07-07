@@ -130,7 +130,8 @@ _gwa_default_base() {
 
 # Git Worktree Add
 # Usage: gwa <dir> [prompt] [base]
-# Adds a worktree, updates submodules, and launches claude (with an optional starting prompt)
+# Adds a worktree, updates submodules, and launches claude with the prompt.
+# Empty/omitted prompt: no claude — just cd into the new worktree.
 gwa() {
     local dir="$1"
     local prompt="$2"
@@ -141,13 +142,13 @@ gwa() {
         cd "$dir" && \
         git submodule update --init --recursive && \
         echo "✓ Worktree '$dir' (existing branch) ready" && \
-        claude -n "$dir" ${prompt:+"$prompt"}
+        { [[ -z "$prompt" ]] || claude -n "$dir" "$prompt" }
     else
         git worktree add "$dir" -b "$dir" "$base" && \
         cd "$dir" && \
         git submodule update --init --recursive && \
         echo "✓ Worktree '$dir' (branch from $base) ready" && \
-        claude -n "$dir" ${prompt:+"$prompt"}
+        { [[ -z "$prompt" ]] || claude -n "$dir" "$prompt" }
     fi
 }
 
