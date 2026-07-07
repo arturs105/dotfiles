@@ -33,10 +33,17 @@ fi
 
 PM_REPO="${PM_REPO:-$HOME/Projects/multi-mic.git}"
 
-if zsh -ic "cd ${(q)PM_REPO} && gwrm ${force:+-f} ${(q)branch}"; then
+# Runs under run-shell -b: suppress output on success (run-shell pops any
+# output into a copy-mode view in the current pane); print it only on failure.
+tmux display-message "removing worktree '$branch'…"
+out=$(zsh -ic "cd ${(q)PM_REPO} && gwrm ${force:+-f} ${(q)branch}" 2>&1)
+if (( $? == 0 )); then
     if [[ -n "$win" ]]; then
         tmux kill-window -t "$win"
     else
         tmux kill-window
     fi
+else
+    print -r -- "$out"
+    exit 1
 fi
