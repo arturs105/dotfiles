@@ -29,10 +29,12 @@ PM_REPO="${PM_REPO:-$HOME/Projects/multi-mic.git}"
 worktree_dir="$PM_REPO/$branch"
 
 # Pull the base worktree if it exists; if base empty, pull main as before.
+# Pull failure (dirty worktree, offline) warns but doesn't block — gwa still
+# runs, basing the branch on the possibly-stale local base.
 pull_dir="${base:-main}"
 pull_cmd=""
 if [[ -d "$PM_REPO/$pull_dir" ]]; then
-    pull_cmd="git -C ${(qqqq)pull_dir} pull --ff-only && "
+    pull_cmd="{ git -C ${(qqqq)pull_dir} pull --ff-only || echo '⚠ pull failed - basing on stale' ${(qqqq)pull_dir}; }; "
 fi
 
 # Left pane = claude. Right pane = shell at the worktree dir (once gwa makes it).
