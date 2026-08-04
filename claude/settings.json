@@ -109,13 +109,6 @@
     "command": "~/.claude/hooks/statusline.sh"
   },
   "enabledPlugins": {},
-  "effortLevel": "medium",
-  "tui": "fullscreen",
-  "theme": "light-daltonized",
-  "remoteControlAtStartup": true,
-  "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true,
-  "skipAutoPermissionPrompt": true,
   "extraKnownMarketplaces": {
     "claude-plugins-official": {
       "source": {
@@ -123,5 +116,13 @@
         "repo": "anthropics/claude-plugins-official"
       }
     }
-  }
+  },
+  "effortLevel": "medium",
+  "tui": "fullscreen",
+  "theme": "light-daltonized",
+  "remoteControlAtStartup": true,
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
+  "skipAutoPermissionPrompt": true,
+  "model": "claude-fable-5[1m]"
 }
