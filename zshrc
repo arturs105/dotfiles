@@ -254,6 +254,7 @@ alias dr='./scripts/device-run.sh'
 alias al='./scripts/app-logs.sh'
 alias oi='./scripts/ota-install.sh'
 alias ox='./scripts/open-xcode-locally.sh'
+alias opl='./scripts/open-project-locally.sh'
 PM_REPO="$HOME/Projects/multi-mic.git"
 unalias pm 2>/dev/null                 # drop the old alias so re-sourcing can redefine pm as a function
 pm() { cd "$PM_REPO${1:+/$1}"; }       # `pm` → repo root, `pm <worktree>` → that worktree
