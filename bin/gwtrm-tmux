@@ -1,7 +1,9 @@
 #!/usr/bin/env zsh
 # Remove the worktree for <branch> via gwrm and, on success, kill <window-id>
 # (or the current tmux window if omitted).
-# Usage: gwtrm-tmux <branch> [<window-id>] [-f]
+# Usage: gwtrm-tmux <branch> [<window-id>] [<pane-path>] [-f]
+#   pane-path: a path inside the repo (e.g. #{pane_current_path}); used to find
+#   the bare repo root so this works for any ~/Projects repo, not just multi-mic.
 #
 # Invoked from tmux's run-shell binding (current pane may be running claude or
 # anything else). Reuses gwrm by spawning an interactive zsh so the function
@@ -12,11 +14,13 @@ emulate -L zsh
 branch=""
 win=""
 force=""
+pane_path=""
 
 for arg in "$@"; do
     case "$arg" in
         -f) force="-f" ;;
         @*) win="$arg" ;;       # tmux window IDs start with @
+        /*) pane_path="$arg" ;; # absolute path -> pane_current_path
         *)  if [[ -z "$branch" ]]; then branch="$arg"; else win="$arg"; fi ;;
     esac
 done
@@ -31,6 +35,11 @@ if [[ -z "$TMUX" ]]; then
     exit 1
 fi
 
+# Repo root: the bare repo shared by the pane's worktree, else PM_REPO/multi-mic.
+if [[ -n "$pane_path" ]]; then
+    common=$(git -C "$pane_path" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+    [[ -n "$common" ]] && PM_REPO="$common"
+fi
 PM_REPO="${PM_REPO:-$HOME/Projects/multi-mic.git}"
 
 # Runs under run-shell -b: suppress output on success (run-shell pops any

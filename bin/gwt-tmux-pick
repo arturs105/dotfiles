@@ -1,6 +1,7 @@
 #!/usr/bin/env zsh
 # Interactive picker for `prefix + W`: opens a tmux popup that
-# (1) fzf-picks a base branch, (2) reads branch name, (3) reads claude prompt
+# (0) fzf-picks a repo from ~/Projects, (1) fzf-picks a base branch,
+# (2) reads branch name, (3) reads claude prompt
 # (vared = arrow-key line editing; empty prompt = worktree only, no claude),
 # then invokes gwt-tmux. All input lives inside the popup shell — no tmux
 # command-prompt templating, so spaces/quotes in inputs are safe.
@@ -8,30 +9,71 @@
 emulate -L zsh
 set -u
 
-PM_REPO="${PM_REPO:-$HOME/Projects/multi-mic.git}"
+PROJECTS_DIR="${PROJECTS_DIR:-$HOME/Projects}"
+
+# Repos listed first, in this order. Everything else found in $PROJECTS_DIR
+# (bare repos only — the worktree layout gwa/gwt expect) follows alphabetically.
+# Edit this array to change the order.
+REPO_PRIORITY=(
+    multi-mic.git
+    poly-mic-landing.git
+    multi-mic-benchmarks.git
+)
 
 if [[ -z "${TMUX:-}" ]]; then
     print -r -- "Not inside a tmux session" >&2
     exit 1
 fi
 
-tmux display-popup -E -w 80% -h 70% -d "$PM_REPO" zsh -c '
+# The popup is spawned by the tmux server, so it does NOT inherit this
+# script's environment. Pass values explicitly: projects dir via -d (= pwd in
+# the popup), priority list as positional args.
+popup_body='
 emulate -L zsh
-PM_REPO=$(pwd)
+PROJECTS_DIR=$(pwd)
 
+# --- 0. repo -----------------------------------------------------------------
+typeset -a priority found ordered
+priority=("$@")
+for d in "$PROJECTS_DIR"/*(/N); do
+    [[ "$(git -C "$d" rev-parse --is-bare-repository 2>/dev/null)" == true ]] || continue
+    found+=("${d:t}")
+done
+for r in "${priority[@]}"; do
+    (( ${found[(Ie)$r]} )) && ordered+=("$r")
+done
+for r in "${(o)found[@]}"; do
+    (( ${ordered[(Ie)$r]} )) || ordered+=("$r")
+done
+if (( ${#ordered} == 0 )); then
+    print "no bare repos found in $PROJECTS_DIR"; sleep 1; exit 1
+fi
+
+repo=$(print -l -- "${ordered[@]}" | fzf --prompt="repo> " --height=100% --reverse)
+[[ -z "$repo" ]] && { print "aborted"; sleep 0.5; exit 0 }
+PM_REPO="$PROJECTS_DIR/$repo"
+cd "$PM_REPO" || exit 1
+
+# --- 1. base branch ----------------------------------------------------------
 base=$({ print "(default)"; \
          git branch --format="%(refname:short)"; \
          git branch -r --format="%(refname:short)" | grep -v "origin/HEAD"; \
-       } | fzf --prompt="base> " --height=100% --reverse)
+       } | fzf --prompt="$repo base> " --height=100% --reverse)
 [[ -z "$base" ]] && { print "aborted"; sleep 0.5; exit 0 }
 [[ "$base" == "(default)" ]] && base=""
 
+# --- 2. branch name ----------------------------------------------------------
 branch=""
 vared -p "branch: " branch
 [[ -z "$branch" ]] && { print "aborted"; sleep 0.5; exit 0 }
 
+# --- 3. claude prompt --------------------------------------------------------
 prompt=""
 vared -p "prompt (empty = no claude): " prompt
 
+export PM_REPO
 exec "$HOME/.bin/gwt-tmux" "$base" "$branch" "$prompt"
 '
+
+tmux display-popup -E -w 80% -h 70% -d "$PROJECTS_DIR" \
+    "zsh -c ${(q)popup_body} zsh ${(j: :)${(@q)REPO_PRIORITY}}"

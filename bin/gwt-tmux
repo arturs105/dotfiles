@@ -1,6 +1,7 @@
 #!/usr/bin/env zsh
-# Spawn a tmux window for a new MultiMic worktree + claude session.
-# Usage: gwt-tmux <base> <branch> <prompt>
+# Spawn a tmux window for a new worktree + claude session.
+# Usage: [PM_REPO=<bare repo dir>] gwt-tmux <base> <branch> <prompt>
+#   PM_REPO: bare repo whose worktrees live as subdirs; defaults to multi-mic
 #   base: optional; empty -> gwa picks default (worktree.defaultBase / origin HEAD / main)
 #   prompt: optional; empty -> gwa makes the worktree but does not launch claude
 #
