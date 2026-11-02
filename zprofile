@@ -8,6 +8,7 @@ export PATH="$HOME/.local/bin:$PATH"
 export PATH="/opt/homebrew/opt/ruby/bin:$PATH"
 
 export MULTIMIC_MACBOOK_SSH="arturseimanis@the-precious"   # e.g. macbook-pro
+export RUN_HOST="arturseimanis@the-precious"
 
 # Load secrets
 if [[ -f ~/.secrets ]]; then                                                                                          

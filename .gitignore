@@ -12,3 +12,6 @@
 # Secrets — belt and suspenders; should live outside the repo anyway
 .secrets
 .env
+
+# Claude Code managed skill sync cache
+claude/skills/synced/

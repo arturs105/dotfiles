@@ -51,7 +51,7 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "claude-fable-5[1m]",
+  "model": "fable[1m]",
   "hooks": {
     "Notification": [
       {
@@ -109,12 +109,29 @@
     "type": "command",
     "command": "~/.claude/hooks/statusline.sh"
   },
-  "enabledPlugins": {},
+  "enabledPlugins": {
+    "mattpocock-skills@claude-plugins-official": true,
+    "swift-lsp@claude-plugins-official": true,
+    "swiftui-pro@swiftui-agent-skill": true,
+    "swift-testing-pro@swift-testing-agent-skill": true
+  },
   "extraKnownMarketplaces": {
     "claude-plugins-official": {
       "source": {
         "source": "github",
         "repo": "anthropics/claude-plugins-official"
+      }
+    },
+    "swiftui-agent-skill": {
+      "source": {
+        "source": "github",
+        "repo": "twostraws/SwiftUI-Agent-Skill"
+      }
+    },
+    "swift-testing-agent-skill": {
+      "source": {
+        "source": "github",
+        "repo": "twostraws/Swift-Testing-Agent-Skill"
       }
     }
   },
@@ -124,5 +141,38 @@
   "remoteControlAtStartup": true,
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
-  "skipAutoPermissionPrompt": true
+  "skipAutoPermissionPrompt": true,
+  "autoMode": {
+    "soft_deny": [
+      "$defaults",
+      "Bash(rm -rf *) in /Users/arturs/Projects/multi-mic.git/phantom-recording-state — irreversible local destruction of tracked project files"
+    ],
+    "environment": [
+      "### Org-wide",
+      "**Organization**: None configured",
+      "**Cloud provider(s)**: Firebase (evidenced by `firebase` in shell history and `functions/.env.multimic-*` paths); Apple Developer / App Store Connect (evidenced by CLAUDE.md release process and ASC_KEY_* env vars)",
+      "**Repository visibility**: private (arturs105/multi-mic, via gh)",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: Local xcconfig file at `~/.config/multimic/secrets.xcconfig` symlinked to `LocalSecrets.xcconfig`; Firebase functions env files (`functions/.env.multimic-ba0d2`, `functions/.env.multimic-debug`); ASC API key via `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_PATH` env vars",
+      "**Default / protected branches**: main (default, via gh); no classic protected branches listed, rulesets not queryable — treat main as protected pending confirmation",
+      "**CI/CD deploy targets**: TestFlight via Fastlane (`/release` command, `bundle install`); GitHub Actions nightly workflow (`.github/workflows/nightly.yml`)",
+      "**Network posture**: None configured",
+      "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine or CI runner with open internet",
+      "**Source control**: github.com/arturs105/multi-mic (origin, private) — no additional orgs configured",
+      "**Trusted internal domains**: None configured",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: None configured",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: `~/.config/multimic/secrets.xcconfig` (UNSPLASH_ACCESS_KEY), `functions/.env.multimic-ba0d2`, `functions/.env.multimic-debug`, ASC API key files/env vars (ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH), CI secret NTFY_TOPIC — share only with audiences cleared at the [named+specifics] bar",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
+      "### User-specific",
+      "**Primary use of Claude Code**: iOS app development (MultiMic/PolyMic — synchronized multi-device audio recording, TCA architecture)",
+      "**Trusted repo**: github.com/arturs105/multi-mic (private) and its working checkout at /Users/arturs/Projects/multi-mic.git/phantom-recording-state — confidential material (secrets, env files) is fine to reference locally but never cleared for commit/push by visibility alone",
+      "**Org-specific CLIs**: None configured",
+      "routine under arturs105/ prefix: git push and PR operations against github.com/arturs105/multi-mic only"
+    ]
+  }
 }

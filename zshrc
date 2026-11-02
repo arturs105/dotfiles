@@ -3,6 +3,7 @@ export ZSH="$HOME/.oh-my-zsh"
 
 # Homebrew over ssh support
 export PATH="/opt/homebrew/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 
 # Terminal.app uses a light background — tell apps to use dark-on-light colors
 export COLORFGBG="0;15"
@@ -267,6 +268,9 @@ _pm() {                                # complete worktree dir names from `git w
 }
 compdef _pm pm
 alias qr='./scripts/qrgen.sh'
+
+# Mac Mini <-> MacBook integration
+grab() { printf "\033]52;c;%s\a" "$(base64 < "${1:--}" | tr -d '\n')"; }
 
 # Common shortcuts
 alias ls='ls -F'
