@@ -245,8 +245,21 @@ gwrm() {
 
 # Remote access to The Forge
 forge() {
+    local sess=shuttle
     mutagen daemon start >/dev/null 2>&1
-    mutagen sync resume shuttle >/dev/null 2>&1
+    # Recreate the sync session if it's gone.
+    if ! mutagen sync list "$sess" >/dev/null 2>&1; then
+        mutagen sync create --name="$sess" --sync-mode=two-way-resolved \
+            "$HOME/Forge" "arturs@the-forge.taild86a97.ts.net:~/Precious" >/dev/null 2>&1
+    fi
+    mutagen sync resume "$sess" >/dev/null 2>&1
+    # `app-logs -c` empties ~/Precious, which halts the session ("one-sided root
+    # emptying"). resume can't clear that halt; reset does a fresh union re-sync
+    # (no deletions -> Forge archive is preserved).
+    if mutagen sync list "$sess" 2>/dev/null | grep -q '^Status: Halted'; then
+        mutagen sync reset "$sess" >/dev/null 2>&1
+    fi
+    mutagen sync flush "$sess" >/dev/null 2>&1
     ssh arturs@the-forge.taild86a97.ts.net -t "tmux new-session -A -s dev"
 }
 
@@ -306,7 +319,7 @@ alias reset-xcode='rm -rf ~/Library/Developer/Xcode/DerivedData'
 alias list-sims="xcrun simctl list devices available"
 
 #Final Cut Pro
-alias reset-fcpx='rm ~/Library/Application\ Support/.ffulerdata'
+alias reset-fcpx='rm ~/Library/Application\ Support/.ffuserdata'
 
 # Logic Pro
 alias reset-lpx='rm ~/Library/Application\ Support/.lpxuserdata' 
