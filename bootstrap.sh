@@ -35,7 +35,19 @@ link "$DOTFILES/zshrc"    "$HOME/.zshrc"
 link "$DOTFILES/zprofile" "$HOME/.zprofile"
 
 # Git
-link "$DOTFILES/gitconfig" "$HOME/.gitconfig"
+# ~/.gitconfig must be a real file, not a symlink: actions/checkout on the
+# self-hosted runners copies a symlinked ~/.gitconfig as a symlink into its
+# temp HOME, so its "temporary" global config (CI token, safe.directory)
+# is written straight into this repo's gitconfig and breaks `git push`.
+if [[ -L "$HOME/.gitconfig" ]]; then
+    rm "$HOME/.gitconfig"
+fi
+if ! grep -qsF "path = $DOTFILES/gitconfig" "$HOME/.gitconfig"; then
+    printf '[include]\n\tpath = %s\n' "$DOTFILES/gitconfig" >> "$HOME/.gitconfig"
+    echo "✓ $HOME/.gitconfig includes $DOTFILES/gitconfig"
+else
+    echo "✓ $HOME/.gitconfig (already includes $DOTFILES/gitconfig)"
+fi
 
 # Vim
 link "$DOTFILES/vimrc" "$HOME/.vimrc"
