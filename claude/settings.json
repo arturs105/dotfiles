@@ -62,6 +62,34 @@
             "command": "~/.claude/hooks/notify.sh"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+          }
+        ]
       }
     ],
     "PreToolUse": [
@@ -72,14 +100,22 @@
             "command": "~/.claude/hooks/clear_attention.sh"
           }
         ]
-      }
-    ],
-    "UserPromptSubmit": [
+      },
       {
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/clear_attention.sh"
+            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
           }
         ]
       }
@@ -92,6 +128,14 @@
             "command": "~/.claude/hooks/session_start.sh"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+          }
+        ]
       }
     ],
     "Stop": [
@@ -100,6 +144,52 @@
           {
             "type": "command",
             "command": "~/.claude/hooks/idle_attention.sh"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/clear_attention.sh"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
           }
         ]
       }
@@ -112,8 +202,8 @@
   "enabledPlugins": {
     "mattpocock-skills@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true,
-    "swiftui-pro@swiftui-agent-skill": true,
-    "swift-testing-pro@swift-testing-agent-skill": true
+    "swift-testing-pro@swift-testing-agent-skill": true,
+    "swiftui-pro@swiftui-agent-skill": true
   },
   "extraKnownMarketplaces": {
     "claude-plugins-official": {
@@ -122,16 +212,16 @@
         "repo": "anthropics/claude-plugins-official"
       }
     },
-    "swiftui-agent-skill": {
-      "source": {
-        "source": "github",
-        "repo": "twostraws/SwiftUI-Agent-Skill"
-      }
-    },
     "swift-testing-agent-skill": {
       "source": {
         "source": "github",
         "repo": "twostraws/Swift-Testing-Agent-Skill"
+      }
+    },
+    "swiftui-agent-skill": {
+      "source": {
+        "source": "github",
+        "repo": "twostraws/SwiftUI-Agent-Skill"
       }
     }
   },
