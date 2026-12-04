@@ -51,7 +51,7 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "fable[1m]",
+  "model": "fable",
   "hooks": {
     "Notification": [
       {
@@ -137,6 +137,7 @@
   },
   "effortLevel": "medium",
   "tui": "fullscreen",
+  "skipWorkflowUsageWarning": true,
   "theme": "light-daltonized",
   "remoteControlAtStartup": true,
   "inputNeededNotifEnabled": true,
