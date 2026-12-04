@@ -19,6 +19,6 @@ else
 fi                                                                                                                 
 
 # polymic-android toolchain (scripts/setup-mini.sh)
-export ANDROID_HOME="/Users/arturs/Library/Android/sdk"
+export ANDROID_HOME="$HOME/Library/Android/sdk"
 export JAVA_HOME="/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home"
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
