@@ -244,13 +244,47 @@ gwrm() {
 }
 
 # Remote access to The Forge
+#   forge              attach to the default tmux session (dev), creating it if needed
+#   forge <name>       attach to an existing tmux session
+#   forge -n <name>    create a new tmux session and attach to it
+#   forge sessions     list active tmux sessions
 forge() {
+    local host=arturs@the-forge.taild86a97.ts.net
+    local name=dev create=0
+
+    case "$1" in
+        sessions)
+            ssh "$host" "tmux list-sessions 2>/dev/null || echo 'No active sessions'"
+            return
+            ;;
+        -n)
+            if [[ -z "$2" ]]; then
+                echo "Usage: forge -n <session-name>" >&2
+                return 1
+            fi
+            name="$2" create=1
+            ;;
+        -*)
+            echo "Usage: forge [<session> | -n <session> | sessions]" >&2
+            return 1
+            ;;
+        ?*)
+            name="$1"
+            ;;
+    esac
+
+    # tmux uses . and : as target separators, so they can't be in a session name.
+    if [[ "$name" == *[.:]* ]]; then
+        echo "forge: session name can't contain '.' or ':'" >&2
+        return 1
+    fi
+
     local sess=shuttle
     mutagen daemon start >/dev/null 2>&1
     # Recreate the sync session if it's gone.
     if ! mutagen sync list "$sess" >/dev/null 2>&1; then
         mutagen sync create --name="$sess" --sync-mode=two-way-resolved \
-            "$HOME/Forge" "arturs@the-forge.taild86a97.ts.net:~/Precious" >/dev/null 2>&1
+            "$HOME/Forge" "$host:~/Precious" >/dev/null 2>&1
     fi
     mutagen sync resume "$sess" >/dev/null 2>&1
     # `app-logs -c` empties ~/Precious, which halts the session ("one-sided root
@@ -260,7 +294,18 @@ forge() {
         mutagen sync reset "$sess" >/dev/null 2>&1
     fi
     mutagen sync flush "$sess" >/dev/null 2>&1
-    ssh arturs@the-forge.taild86a97.ts.net -t "tmux new-session -A -s dev"
+
+    local q=${(qq)name} qt=${(qq):-"=$name"}   # quoted for the remote shell; = means exact match
+    if (( create )); then
+        # Fails with "duplicate session" if the name is taken.
+        ssh "$host" -t "tmux new-session -s $q"
+    elif [[ "$name" == dev ]]; then
+        ssh "$host" -t "tmux new-session -A -s dev"
+    else
+        # Attach only: a typo shouldn't silently spawn a new session.
+        ssh "$host" -t "tmux attach-session -t $qt" \
+            || echo "forge: no session '$name' (create it with: forge -n $name; list with: forge sessions)" >&2
+    fi
 }
 
 # PolyMic shortcuts
