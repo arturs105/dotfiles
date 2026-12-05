@@ -244,7 +244,7 @@ gwrm() {
 }
 
 # Remote access to The Forge
-#   forge              attach to the default tmux session (dev), creating it if needed
+#   forge              pick a tmux session with fzf (creates dev if there are none)
 #   forge <name>       attach to an existing tmux session
 #   forge -n <name>    create a new tmux session and attach to it
 #   forge -r <old> <new>  rename a tmux session (doesn't attach)
@@ -285,6 +285,19 @@ forge() {
             ;;
         ?*)
             name="$1"
+            ;;
+        *)
+            # No session given: pick one with fzf (falls back to dev if none exist).
+            local fmt=$'#{session_name}\t#{session_windows} windows#{?session_attached,  (attached),}'
+            local list
+            list=$(ssh "$host" "tmux list-sessions -F ${(qq)fmt} 2>/dev/null") || list=
+            if [[ -n "$list" ]]; then
+                local choice
+                choice=$(print -r -- "$list" | fzf --height=~40% --reverse --no-multi \
+                    --delimiter=$'\t' --prompt='forge session> ' --header='↑/↓ to move, Enter to attach, Esc to cancel') \
+                    || return 0
+                name=${choice%%$'\t'*}
+            fi
             ;;
     esac
 
