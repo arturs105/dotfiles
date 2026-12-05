@@ -51,7 +51,7 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "fable",
+  "model": "opus",
   "hooks": {
     "Notification": [
       {
@@ -265,5 +265,10 @@
       "**Org-specific CLIs**: None configured",
       "routine under arturs105/ prefix: git push and PR operations against github.com/arturs105/multi-mic only"
     ]
+  },
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
   }
 }
