@@ -247,6 +247,7 @@ gwrm() {
 #   forge              attach to the default tmux session (dev), creating it if needed
 #   forge <name>       attach to an existing tmux session
 #   forge -n <name>    create a new tmux session and attach to it
+#   forge -r <old> <new>  rename a tmux session (doesn't attach)
 #   forge sessions     list active tmux sessions
 forge() {
     local host=arturs@the-forge.taild86a97.ts.net
@@ -257,6 +258,20 @@ forge() {
             ssh "$host" "tmux list-sessions 2>/dev/null || echo 'No active sessions'"
             return
             ;;
+        -r)
+            if [[ -z "$2" || -z "$3" ]]; then
+                echo "Usage: forge -r <old-name> <new-name>" >&2
+                return 1
+            fi
+            if [[ "$2" == *[.:]* || "$3" == *[.:]* ]]; then
+                echo "forge: session name can't contain '.' or ':'" >&2
+                return 1
+            fi
+            # Fails if <old> doesn't exist or <new> is already taken.
+            ssh "$host" "tmux rename-session -t ${(qq):-"=$2"} ${(qq)3}" \
+                && echo "forge: renamed session '$2' -> '$3'"
+            return
+            ;;
         -n)
             if [[ -z "$2" ]]; then
                 echo "Usage: forge -n <session-name>" >&2
@@ -265,7 +280,7 @@ forge() {
             name="$2" create=1
             ;;
         -*)
-            echo "Usage: forge [<session> | -n <session> | sessions]" >&2
+            echo "Usage: forge [<session> | -n <session> | -r <old> <new> | sessions]" >&2
             return 1
             ;;
         ?*)
