@@ -67,7 +67,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+            "command": "[ -x \"$HOME/.config/iterm2/it2\" ] && \"$HOME/.config/iterm2/it2\" handle-agent-hook || true"
           }
         ]
       }
@@ -77,7 +77,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+            "command": "[ -x \"$HOME/.config/iterm2/it2\" ] && \"$HOME/.config/iterm2/it2\" handle-agent-hook || true"
           }
         ]
       }
@@ -87,7 +87,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+            "command": "[ -x \"$HOME/.config/iterm2/it2\" ] && \"$HOME/.config/iterm2/it2\" handle-agent-hook || true"
           }
         ]
       }
@@ -105,7 +105,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+            "command": "[ -x \"$HOME/.config/iterm2/it2\" ] && \"$HOME/.config/iterm2/it2\" handle-agent-hook || true"
           }
         ]
       }
@@ -115,7 +115,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+            "command": "[ -x \"$HOME/.config/iterm2/it2\" ] && \"$HOME/.config/iterm2/it2\" handle-agent-hook || true"
           }
         ]
       }
@@ -133,7 +133,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+            "command": "[ -x \"$HOME/.config/iterm2/it2\" ] && \"$HOME/.config/iterm2/it2\" handle-agent-hook || true"
           }
         ]
       }
@@ -151,7 +151,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+            "command": "[ -x \"$HOME/.config/iterm2/it2\" ] && \"$HOME/.config/iterm2/it2\" handle-agent-hook || true"
           }
         ]
       }
@@ -161,7 +161,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+            "command": "[ -x \"$HOME/.config/iterm2/it2\" ] && \"$HOME/.config/iterm2/it2\" handle-agent-hook || true"
           }
         ]
       }
@@ -171,7 +171,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+            "command": "[ -x \"$HOME/.config/iterm2/it2\" ] && \"$HOME/.config/iterm2/it2\" handle-agent-hook || true"
           }
         ]
       }
@@ -189,7 +189,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"/Users/arturseimanis/.config/iterm2/it2\" handle-agent-hook"
+            "command": "[ -x \"$HOME/.config/iterm2/it2\" ] && \"$HOME/.config/iterm2/it2\" handle-agent-hook || true"
           }
         ]
       }
