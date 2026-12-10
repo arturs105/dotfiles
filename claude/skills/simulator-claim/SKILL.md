@@ -1,7 +1,6 @@
 ---
 name: simulator-claim
 description: Claims a simulator from the shared pool for this session. Use at session start when working on iOS projects that need a simulator.
-disable-model-invocation: true
 ---
 
 # Claim Simulator
