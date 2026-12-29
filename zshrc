@@ -107,6 +107,11 @@ source $ZSH/oh-my-zsh.sh
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
+alias lclaude='ANTHROPIC_BASE_URL=http://localhost:11434 \
+ANTHROPIC_AUTH_TOKEN=ollama \
+ANTHROPIC_API_KEY="" \
+claude --model gpt-oss:20b'
+
 # Helper: determine default base branch for gwa
 _gwa_default_base() {
     # 1. Check git config
@@ -307,21 +312,26 @@ forge() {
         return 1
     fi
 
-    local sess=shuttle
-    mutagen daemon start >/dev/null 2>&1
-    # Recreate the sync session if it's gone.
-    if ! mutagen sync list "$sess" >/dev/null 2>&1; then
-        mutagen sync create --name="$sess" --sync-mode=two-way-resolved \
-            "$HOME/Forge" "$host:~/Precious" >/dev/null 2>&1
+    # The ~/Forge <-> Forge:~/Precious sync is set up from the client Mac only.
+    # On The Forge itself it would sync ~/Forge with its own ~/Precious (a
+    # loopback copy of everything), so skip it there.
+    if [[ ${HOST%%.*} != the-forge ]]; then
+        local sess=shuttle
+        mutagen daemon start >/dev/null 2>&1
+        # Recreate the sync session if it's gone.
+        if ! mutagen sync list "$sess" >/dev/null 2>&1; then
+            mutagen sync create --name="$sess" --sync-mode=two-way-resolved \
+                "$HOME/Forge" "$host:~/Precious" >/dev/null 2>&1
+        fi
+        mutagen sync resume "$sess" >/dev/null 2>&1
+        # `app-logs -c` empties ~/Precious, which halts the session ("one-sided root
+        # emptying"). resume can't clear that halt; reset does a fresh union re-sync
+        # (no deletions -> Forge archive is preserved).
+        if mutagen sync list "$sess" 2>/dev/null | grep -q '^Status: Halted'; then
+            mutagen sync reset "$sess" >/dev/null 2>&1
+        fi
+        mutagen sync flush "$sess" >/dev/null 2>&1
     fi
-    mutagen sync resume "$sess" >/dev/null 2>&1
-    # `app-logs -c` empties ~/Precious, which halts the session ("one-sided root
-    # emptying"). resume can't clear that halt; reset does a fresh union re-sync
-    # (no deletions -> Forge archive is preserved).
-    if mutagen sync list "$sess" 2>/dev/null | grep -q '^Status: Halted'; then
-        mutagen sync reset "$sess" >/dev/null 2>&1
-    fi
-    mutagen sync flush "$sess" >/dev/null 2>&1
 
     local q=${(qq)name} qt=${(qq):-"=$name"}   # quoted for the remote shell; = means exact match
     if (( create )); then
