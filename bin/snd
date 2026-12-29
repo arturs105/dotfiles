@@ -1,0 +1,42 @@
+#!/usr/bin/env zsh
+# Send files/directories to the other Mac over Tailscale SSH.
+# Usage: snd <path> [<path> ...]
+#   on The Forge (Mac Mini) -> MacBook:~/Forge
+#   on The Precious (MacBook) -> Mac Mini:~/Precious
+# Same-named files at the destination are overwritten.
+
+emulate -L zsh
+setopt err_return extended_glob
+
+if (( $# == 0 )); then
+    print -r -- "Usage: snd <path> [<path> ...]" >&2
+    return 1
+fi
+
+local me=${${HOST%%.*}:l} dest dir
+case "$me" in
+    the-forge)      dest=the-precious;                         dir=Forge ;;
+    the-precious*)  dest=arturs@the-forge.taild86a97.ts.net;   dir=Precious ;;
+    *)
+        print -r -- "snd: don't know which machine '$HOST' is" >&2
+        return 1
+        ;;
+esac
+
+local -a srcs
+local p
+for p in "$@"; do
+    if [[ ! -e "$p" ]]; then
+        print -r -- "snd: no such file: $p" >&2
+        return 1
+    fi
+    p=${p%%/##}                      # drop trailing slashes: send the dir itself, not its contents
+    [[ -z "$p" ]] && p=/
+    [[ "$p" != /* ]] && p=./$p       # a ':' in a relative name would otherwise look like host:path
+    srcs+=("$p")
+done
+
+# --rsync-path runs through the remote shell, so the mkdir makes sure the target dir exists.
+rsync -a --partial --progress --rsync-path="mkdir -p ~/$dir && rsync" \
+    -- "${srcs[@]}" "$dest:$dir/" \
+    && print -r -- "snd: sent to $dest:~/$dir"

@@ -62,6 +62,10 @@ link "$DOTFILES/bin/gwt-tmux"      "$HOME/.bin/gwt-tmux"
 link "$DOTFILES/bin/gwt-tmux-pick" "$HOME/.bin/gwt-tmux-pick"
 link "$DOTFILES/bin/gwtrm-tmux"    "$HOME/.bin/gwtrm-tmux"
 
+# Command-line tools (~/.local/bin is on PATH)
+mkdir -p "$HOME/.local/bin"
+link "$DOTFILES/bin/snd" "$HOME/.local/bin/snd"
+
 # Claude Code
 mkdir -p "$HOME/.claude"
 link "$DOTFILES/claude/settings.json" "$HOME/.claude/settings.json"
