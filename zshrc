@@ -333,17 +333,34 @@ forge() {
         mutagen sync flush "$sess" >/dev/null 2>&1
     fi
 
-    local q=${(qq)name} qt=${(qq):-"=$name"}   # quoted for the remote shell; = means exact match
-    if (( create )); then
-        # Fails with "duplicate session" if the name is taken.
-        ssh "$host" -t "tmux new-session -s $q"
-    elif [[ "$name" == dev ]]; then
-        ssh "$host" -t "tmux new-session -A -s dev"
-    else
-        # Attach only: a typo shouldn't silently spawn a new session.
-        ssh "$host" -t "tmux attach-session -t $qt" \
-            || echo "forge: no session '$name' (create it with: forge -n $name; list with: forge sessions)" >&2
+    # Let rcv on The Forge (yazi: press i, then drag files in) read this Mac's Desktop,
+    # Documents and Downloads. macOS hides those from SSH, so a helper started here,
+    # with the terminal's permissions, reads them. It only runs while connected.
+    local -a fwd
+    local helper=$HOME/.dotfiles/bin/rcv-helper helper_dir= helper_pid=
+    if [[ ${HOST%%.*} != the-forge && -x "$helper" ]] \
+        && helper_dir=$(mktemp -d "${TMPDIR:-/tmp}/forge.XXXXXX"); then
+        "$helper" serve "$helper_dir/s" </dev/null >/dev/null 2>&1 &!
+        helper_pid=$!
+        fwd=(-R "/Users/arturs/.ssh/rcv-${helper_dir:t}.sock:$helper_dir/s")
     fi
+
+    local q=${(qq)name} qt=${(qq):-"=$name"}   # quoted for the remote shell; = means exact match
+    {
+        if (( create )); then
+            # Fails with "duplicate session" if the name is taken.
+            ssh $fwd "$host" -t "tmux new-session -s $q"
+        elif [[ "$name" == dev ]]; then
+            ssh $fwd "$host" -t "tmux new-session -A -s dev"
+        else
+            # Attach only: a typo shouldn't silently spawn a new session.
+            ssh $fwd "$host" -t "tmux attach-session -t $qt" \
+                || echo "forge: no session '$name' (create it with: forge -n $name; list with: forge sessions)" >&2
+        fi
+    } always {
+        [[ -n "$helper_pid" ]] && kill "$helper_pid" 2>/dev/null
+        [[ -n "$helper_dir" ]] && rm -f -- "$helper_dir/s" && rmdir -- "$helper_dir"
+    }
 }
 
 # PolyMic shortcuts

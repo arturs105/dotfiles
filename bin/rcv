@@ -1,0 +1,120 @@
+#!/usr/bin/env zsh
+# Fetch files/directories from the other Mac over Tailscale SSH (the reverse of snd).
+# Usage: rcv <dest-dir> <path> [<path> ...]
+#        rcv --dropped <dest-dir> <text>
+#   --dropped takes the text a terminal pastes when files are dragged onto it:
+#   shell-escaped paths separated by spaces.
+# Paths under this Mac's own $HOME are copied locally; all others are read from the other Mac.
+# Desktop, Documents and Downloads need the other Mac to be connected with forge (rcv-helper).
+# Nothing is overwritten: if the name is taken, the new item becomes name_1.ext.
+
+emulate -L zsh
+setopt extended_glob pipe_fail
+
+usage() {
+    print -r -- "Usage: rcv <dest-dir> <path> [<path> ...]" >&2
+    print -r -- "       rcv --dropped <dest-dir> <text>" >&2
+    exit 1
+}
+
+local dropped=0
+if [[ "$1" == --dropped ]]; then
+    dropped=1
+    shift
+fi
+(( $# >= 2 )) || usage
+
+local dest=${1:A}
+shift
+if [[ ! -d "$dest" ]]; then
+    print -r -- "rcv: not a directory: $dest" >&2
+    exit 1
+fi
+
+local -a paths
+if (( dropped )); then
+    paths=("${(@Q)${(z)1}}")         # split and unescape like a shell would, without evaluating anything
+else
+    paths=("$@")
+fi
+
+local me=${${HOST%%.*}:l} from
+case "$me" in
+    the-forge)      from=the-precious ;;
+    the-precious*)  from=arturs@the-forge.taild86a97.ts.net ;;
+    *)
+        print -r -- "rcv: don't know which machine '$HOST' is" >&2
+        exit 1
+        ;;
+esac
+
+local p
+for p in "${paths[@]}"; do
+    if [[ "$p" != /*[^/]* ]]; then
+        print -r -- "rcv: not an absolute path: $p" >&2
+        exit 1
+    fi
+done
+
+# Copy into a hidden directory next to the target first, so that a half-finished
+# transfer never shows up under the real name.
+local stage
+stage=$(mktemp -d "$dest/.rcv.XXXXXX") || exit 1
+trap 'rm -rf -- "$stage"' EXIT
+trap 'exit 130' INT TERM HUP
+
+local name stem ext target err rc n helped
+
+# Fetch $p into $stage; error text goes to $err.
+fetch() {
+    # Desktop, Documents and Downloads are hidden from SSH. Ask the helper that forge
+    # runs on the other Mac; its sockets are here, newest first (see rcv-helper).
+    helped=0
+    local sock
+    if [[ "$p" == /Users/[^/]##/(Desktop|Documents|Downloads)(|/*) ]]; then
+        for sock in ~/.ssh/rcv-*.sock(N=om); do
+            err=$( { "${ZSH_ARGZERO:A:h}/rcv-helper" get "$sock" "$p" | tar -xpf - -C "$stage" } 2>&1; print -r -- $'\n'"${(j: :)pipestatus}" )
+            local -a codes=(${=err##*$'\n'})
+            err=${err%$'\n'*}
+            (( codes[1] == 3 )) && continue
+            helped=1
+            return $(( codes[1] || codes[2] ))
+        done
+    fi
+
+    # tar instead of rsync: Apple's and Homebrew's rsync quote remote paths differently.
+    err=$( { ssh -o BatchMode=yes -o ConnectTimeout=10 "$from" \
+        "cd ${(qq)p:h} && tar -cf - ${(qq):-./$name}" | tar -xpf - -C "$stage" } 2>&1 )
+}
+for p in "${paths[@]}"; do
+    p=${p%%/##}                      # drop trailing slashes: fetch the dir itself, not its contents
+    name=${p:t}
+    if [[ "$p" == "$HOME"/* ]]; then
+        err=$(cp -a -- "$p" "$stage/" 2>&1)
+        rc=$?
+    else
+        fetch
+        rc=$?
+    fi
+    if (( rc )); then
+        print -r -- "$err" >&2
+        if [[ "$err" == *"Operation not permitted"* ]]; then
+            if (( helped )); then
+                print -r -- "rcv: macOS blocked iTerm2 from reading $p. On that Mac allow it in: System Settings > Privacy & Security > Files & Folders > iTerm" >&2
+            else
+                print -r -- "rcv: macOS hides $p from SSH. Connect with forge from that Mac: it lets rcv read Desktop, Documents and Downloads" >&2
+            fi
+        fi
+        exit $rc
+    fi
+
+    target=$name stem=$name ext= n=0
+    if [[ ! -d "$stage/$name" && "$name" == ?*.* ]]; then
+        stem=${name:r} ext=.${name:e}
+    fi
+    while [[ -e "$dest/$target" || -L "$dest/$target" ]]; do
+        target=${stem}_$(( ++n ))$ext
+    done
+    mv -n -- "$stage/$name" "$dest/$target" || exit 1
+    print -r -- "$dest/$target"
+done

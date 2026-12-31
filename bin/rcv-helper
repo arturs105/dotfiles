@@ -1,0 +1,140 @@
+#!/usr/bin/python3
+"""Lets rcv read files that macOS hides from SSH (Desktop, Documents, Downloads).
+
+forge (zshrc) runs `serve` on the MacBook, inside iTerm2, so macOS applies iTerm2's
+file permissions instead of sshd's. The socket is forwarded over forge's own SSH
+connection, and rcv on the Mac Mini calls `get`.
+
+  rcv-helper serve <socket>          answer requests until the parent process is gone
+  rcv-helper get <socket> <path>     write a tar of <path> to stdout
+                                     exit 3: nobody is answering on this socket
+
+Request: the path, NUL-terminated. Reply: chunks, each with a 4-byte length in front;
+a zero length ends the data, and what follows it is the error text (empty = success).
+"""
+import errno
+import os
+import socket
+import struct
+import subprocess
+import sys
+import threading
+import time
+
+SHARED = ("Desktop", "Documents", "Downloads")
+NO_ANSWER = 3
+
+
+def check(path):
+    """The real (parent, name) of a path that may be sent, or raise PermissionError."""
+    # Resolve the parent only: a symlink is sent as a symlink, never followed.
+    parent, name = os.path.split(path.rstrip(b"/"))
+    if not path.startswith(b"/") or name in (b"", b".", b".."):
+        raise PermissionError("not an absolute path to a file")
+    parent = os.path.realpath(parent)
+    full = os.path.join(parent, name)
+    for folder in SHARED:
+        root = os.path.realpath(os.path.expanduser(b"~/" + folder.encode()))
+        if full == root or full.startswith(root + b"/"):
+            return parent, name
+    raise PermissionError("only %s are shared" % ", ".join(SHARED))
+
+
+def answer(conn):
+    with conn:
+        try:
+            request = b""
+            while not request.endswith(b"\0"):
+                data = conn.recv(4096)
+                if not data or len(request) > 16384:
+                    return
+                request += data
+            try:
+                parent, name = check(request[:-1])
+            except PermissionError as e:
+                conn.sendall(struct.pack(">I", 0) + b"rcv-helper: " + str(e).encode())
+                return
+
+            tar = subprocess.Popen(
+                ["/usr/bin/tar", "-cf", "-", "-C", parent, b"./" + name],
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            errors = []
+            reader = threading.Thread(target=lambda: errors.append(tar.stderr.read()))
+            reader.start()
+            try:
+                while True:
+                    data = tar.stdout.read1(65536)
+                    if not data:
+                        break
+                    conn.sendall(struct.pack(">I", len(data)) + data)
+            except OSError:
+                tar.kill()
+                raise
+            finally:
+                tar.stdout.close()
+                code = tar.wait()
+                reader.join()
+            text = b"" if code == 0 else errors[0] or b"tar failed"
+            conn.sendall(struct.pack(">I", 0) + text)
+        except OSError:
+            pass  # the other side hung up
+
+
+def serve(path):
+    parent = os.getppid()
+    os.umask(0o177)
+    listener = socket.socket(socket.AF_UNIX)
+    listener.bind(path)
+    os.umask(0o022)
+    listener.listen(8)
+
+    def watch():
+        while os.getppid() == parent:
+            time.sleep(2)
+        os._exit(0)  # the terminal tab was closed
+
+    threading.Thread(target=watch, daemon=True).start()
+    while True:
+        conn, _ = listener.accept()
+        threading.Thread(target=answer, args=(conn,), daemon=True).start()
+
+
+def get(sock_path, path):
+    conn = socket.socket(socket.AF_UNIX)
+    try:
+        conn.connect(sock_path)
+    except OSError as e:
+        if e.errno == errno.ECONNREFUSED:
+            os.unlink(sock_path)  # left over from a closed connection
+        return NO_ANSWER
+
+    stream = conn.makefile("rb")
+    try:
+        conn.sendall(os.fsencode(path) + b"\0")
+        head = stream.read(4)
+    except OSError:
+        return NO_ANSWER
+    if not head:
+        return NO_ANSWER
+    while len(head) == 4:
+        size, = struct.unpack(">I", head)
+        if size == 0:
+            error = stream.read()
+            sys.stderr.buffer.write(error)
+            return 1 if error else 0
+        data = stream.read(size)
+        if len(data) != size:
+            break
+        sys.stdout.buffer.write(data)
+        head = stream.read(4)
+    sys.stderr.write("rcv-helper: the connection dropped halfway\n")
+    return 1
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "serve":
+        serve(sys.argv[2])
+    elif len(sys.argv) == 4 and sys.argv[1] == "get":
+        sys.exit(get(sys.argv[2], sys.argv[3]))
+    else:
+        sys.exit("Usage: rcv-helper serve <socket> | get <socket> <path>")

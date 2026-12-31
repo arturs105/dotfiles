@@ -65,6 +65,11 @@ link "$DOTFILES/bin/gwtrm-tmux"    "$HOME/.bin/gwtrm-tmux"
 # Command-line tools (~/.local/bin is on PATH)
 mkdir -p "$HOME/.local/bin"
 link "$DOTFILES/bin/snd" "$HOME/.local/bin/snd"
+link "$DOTFILES/bin/rcv" "$HOME/.local/bin/rcv"
+
+# Yazi (linked one by one: ~/.config/yazi also holds plugins installed by `ya pkg`)
+link "$DOTFILES/yazi/keymap.toml"        "$HOME/.config/yazi/keymap.toml"
+link "$DOTFILES/yazi/plugins/snd.yazi"   "$HOME/.config/yazi/plugins/snd.yazi"
 
 # Claude Code
 mkdir -p "$HOME/.claude"

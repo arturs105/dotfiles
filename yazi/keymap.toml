@@ -1,0 +1,7 @@
+# Own keys on top of yazi's defaults. Both use plugins/snd.yazi.
+
+[mgr]
+prepend_keymap = [
+	{ on = "e", run = "plugin snd send", desc = "Send selected files to the other Mac (snd)" },
+	{ on = "i", run = "plugin snd drop", desc = "Drag files in from the other Mac (rcv)" },
+]
